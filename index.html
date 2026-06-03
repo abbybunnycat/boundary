@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>探索心靈地圖：厄尼斯特．哈特曼自我邊界測驗</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght=300;400;500;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .progress-bar {
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Custom radio style */
+        .option-card {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-card:hover {
+            transform: translateY(-2px);
+        }
+        /* Music Visualizer Animation */
+        @keyframes bounce {
+            0%, 100% { height: 4px; }
+            50% { height: 16px; }
+        }
+        .bar {
+            animation: bounce 0.8s ease-in-out infinite;
+        }
+        .bar:nth-child(2) { animation-delay: 0.15s; }
+        .bar:nth-child(3) { animation-delay: 0.3s; }
+        .bar:nth-child(4) { animation-delay: 0.45s; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 antialiased">
+
+    <!-- Header / Navigation -->
+    <header class="w-full py-4 px-6 md:px-12 bg-white/70 backdrop-blur-md border-b border-slate-200/50 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <!-- Left Side Logo -->
+            <div class="flex items-center space-x-2">
+                <div class="p-2 bg-indigo-600 rounded-lg text-white">
+                    <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-800 tracking-wide">心理邊界探索室</h1>
+                    <p class="text-xs text-slate-500">Hartmann Boundary Test</p>
+                </div>
+            </div>
+
+            <!-- Right Side: Beautiful Music Controller -->
+            <div class="glass-card flex items-center gap-3 px-4 py-2 rounded-full shadow-sm border border-slate-200/60">
+                <!-- Visualizer bars -->
+                <div id="music-visualizer" class="flex items-end gap-0.5 h-4 w-6 hidden">
+                    <div class="bar w-1 bg-indigo-500 rounded-full"></div>
+                    <div class="bar w-1 bg-indigo-500 rounded-full"></div>
+                    <div class="bar w-1 bg-indigo-500 rounded-full"></div>
+                    <div class="bar w-1 bg-indigo-500 rounded-full"></div>
+                </div>
+
+                <!-- Music Selection -->
+                <select id="music-select" class="bg-transparent text-xs text-slate-600 font-medium focus:outline-none cursor-pointer max-w-[140px]">
+                    <option value="ethereal">✨ 空靈仙境 (音療合成)</option>
+                    <option value="crystal">🔮 水晶靈妙 (音療合成)</option>
+                </select>
+
+                <!-- Divider -->
+                <div class="h-4 w-px bg-slate-300"></div>
+
+                <!-- Volume Slider -->
+                <div class="flex items-center gap-1.5 group">
+                    <i data-lucide="volume-2" class="w-4 h-4 text-slate-500 cursor-pointer" id="btn-mute"></i>
+                    <input type="range" id="volume-slider" min="0" max="100" value="40" class="w-16 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600 focus:outline-none">
+                </div>
+
+                <!-- Play/Pause Button -->
+                <button id="btn-play-music" class="p-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shadow-sm hover:shadow transition duration-200" title="播放/暫停背景音樂">
+                    <i data-lucide="play" class="w-4 h-4" id="play-icon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-8 md:py-12">
+        
+        <!-- ================= START SCREEN ================= -->
+        <div id="start-screen" class="space-y-8 animate-fade-in">
+            <!-- Hero Banner -->
+            <div class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 p-8 md:p-12 text-white shadow-xl shadow-indigo-100">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-2xl -mr-16 -mt-16"></div>
+                <div class="relative z-10 max-w-2xl">
+                    <span class="bg-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-full uppercase tracking-wider">
+                        Ernest Hartmann 經典理論
+                    </span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold mt-4 mb-3 leading-tight">
+                        你與世界的距離：<br class="hidden sm:inline">自我邊界感心理測驗
+                    </h2>
+                    <p class="text-indigo-50/90 text-sm md:text-base leading-relaxed">
+                        「為什麼我總是在付出後感到失落？」<br>
+                        「為什麼父母的愛，有時沉重得讓我窒息？」<br>
+                        這一切的答案，都在於你看不見、卻真實存在的情感邊界。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Music Suggestion Banner -->
+            <div class="p-4 bg-indigo-50/80 border border-indigo-100 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-indigo-100 text-indigo-700 rounded-xl">
+                        <i data-lucide="music" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm">搭配舒緩療癒音樂進行</h4>
+                        <p class="text-xs text-slate-500">已為您配備極致空靈與水晶音療旋律，能大幅提高專注度與探索深度</p>
+                    </div>
+                </div>
+                <button id="btn-intro-play" class="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="headphones" class="w-4 h-4"></i>
+                    <span>啟動背景音樂</span>
+                </button>
+            </div>
+
+            <!-- Introductory Core Content -->
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="glass-card p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center mb-4">
+                            <i data-lucide="heart" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-800 mb-2">窒息的親密關係</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            你是否常覺得許多壓力來自於父母不尊重你的意願？在兩性關係中，是否常覺得自己付出比對方多、卻換來滿腔失落？
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="glass-card p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center mb-4">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-800 mb-2">情感邊界的本質</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            當他人沒有邊界感讓我們不適時，我們需要主動建立情感邊界來保護自己。同時，我們也不要把不屬於自己的責任全攬在自己身上。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center mb-4">
+                            <i data-lucide="compass" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-800 mb-2">了解自己，刻意調整</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            每個人都是獨立的生命個體，我們並不能代替他人去實踐人生。測驗能幫你找到自己在「強自我」與「弱自我」光譜間的位置。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Theory explanation -->
+            <div class="glass-card p-6 md:p-8 rounded-2xl shadow-sm space-y-4">
+                <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="book-open" class="text-indigo-600 w-5 h-5"></i>
+                    關於哈特曼的「自我邊界」理論
+                </h3>
+                <div class="text-sm md:text-base text-slate-600 space-y-3 leading-relaxed">
+                    <p>
+                        自我邊界概念是由心理學家 <strong>厄尼斯特．哈特曼（Ernest Hartmann）</strong> 最早提出的。他主張每個人都應該主動設立自己的心理邊界，讓其成為為人處世的一條準則，目的是確保自身不受外界的負面干擾，讓自己按照自身意願堅定前行，成為一個具備獨立人格的自我，也是為了能夠走在自己希望的人生道路上。
+                    </p>
+                    <p>
+                        自我邊界就如同一個尺標，一邊是強自我，一邊是弱自我，我們在這兩端中間遊走。
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>愈靠近「強自我邊界」：</strong>做事愈主動，條理也愈清晰，但人際衝突可能就愈多。</li>
+                        <li><strong>愈靠近「弱自我邊界」：</strong>會愈敏感，缺乏主見，容易被環境干擾，但親和力也愈強。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Start Button -->
+            <div class="text-center pt-4">
+                <button id="btn-start" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-lg rounded-full shadow-lg shadow-indigo-100 transition duration-300 transform hover:-translate-y-0.5 inline-flex items-center space-x-2">
+                    <span>開始自我邊界檢測</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+                <p class="text-xs text-slate-400 mt-3">本評估表共包含 18 道敘述題，預計需要 5 分鐘</p>
+            </div>
+        </div>
+
+        <!-- ================= QUIZ SCREEN ================= -->
+        <div id="quiz-screen" class="hidden space-y-6">
+            <!-- Progress header -->
+            <div class="flex justify-between items-center text-xs md:text-sm text-slate-500">
+                <span class="font-medium">測驗進度 (<span id="current-question-num">1</span>/18)</span>
+                <span class="font-bold text-indigo-600" id="progress-percent">0%</span>
+            </div>
+            
+            <!-- Progress bar -->
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden shadow-inner">
+                <div id="quiz-progress-bar" class="progress-bar bg-gradient-to-r from-indigo-500 to-purple-500 h-2 w-0"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="glass-card p-6 md:p-10 rounded-2xl shadow-md min-h-[300px] flex flex-col justify-between">
+                <div class="space-y-6">
+                    <span class="inline-block px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-full">
+                        情境與特徵描述
+                    </span>
+                    <h3 id="question-text" class="text-xl md:text-2xl font-bold text-slate-800 leading-relaxed min-h-[3.5rem]">
+                        讀取題目中...
+                    </h3>
+                </div>
+
+                <!-- Answer options container -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mt-8">
+                    <button class="option-btn option-card border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 p-4 rounded-xl flex flex-col items-center justify-center text-center cursor-pointer group" data-score="1">
+                        <span class="text-xs text-slate-400 group-hover:text-indigo-500 mb-1 font-medium">1分</span>
+                        <span class="text-sm font-semibold text-slate-700 group-hover:text-indigo-900">非常不符合</span>
+                    </button>
+                    
+                    <button class="option-btn option-card border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 p-4 rounded-xl flex flex-col items-center justify-center text-center cursor-pointer group" data-score="2">
+                        <span class="text-xs text-slate-400 group-hover:text-indigo-500 mb-1 font-medium">2分</span>
+                        <span class="text-sm font-semibold text-slate-700 group-hover:text-indigo-900">基本上不符合</span>
+                    </button>
+                    
+                    <button class="option-btn option-card border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 p-4 rounded-xl flex flex-col items-center justify-center text-center cursor-pointer group" data-score="3">
+                        <span class="text-xs text-slate-400 group-hover:text-indigo-500 mb-1 font-medium">3分</span>
+                        <span class="text-sm font-semibold text-slate-700 group-hover:text-indigo-900">基本上符合</span>
+                    </button>
+                    
+                    <button class="option-btn option-card border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 p-4 rounded-xl flex flex-col items-center justify-center text-center cursor-pointer group" data-score="4">
+                        <span class="text-xs text-slate-400 group-hover:text-indigo-500 mb-1 font-medium">4分</span>
+                        <span class="text-sm font-semibold text-slate-700 group-hover:text-indigo-900">非常符合</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Navigation -->
+            <div class="flex justify-between items-center">
+                <button id="btn-prev" class="px-5 py-2.5 border border-slate-300 hover:border-slate-400 text-slate-600 font-medium text-sm rounded-lg transition inline-flex items-center space-x-1 disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    <span>上一題</span>
+                </button>
+                <span class="text-xs text-slate-400">系統將會自動為您記錄答案並跳轉</span>
+            </div>
+        </div>
+
+        <!-- ================= RESULT SCREEN ================= -->
+        <div id="result-screen" class="hidden space-y-8 animate-fade-in">
+            <!-- Score Card -->
+            <div class="glass-card rounded-3xl overflow-hidden shadow-lg border border-slate-100">
+                <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-8 text-white text-center">
+                    <span class="bg-white/20 text-white text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">
+                        您的專屬測驗結果報告
+                    </span>
+                    <p class="text-indigo-100 text-sm mt-3">哈特曼自我邊界檢測得分</p>
+                    <div class="text-6xl md:text-7xl font-black my-4" id="final-score">0</div>
+                    <div class="inline-block bg-white text-indigo-700 font-bold px-6 py-2 rounded-full text-lg shadow-md" id="boundary-type-tag">
+                        檢測類型
+                    </div>
+                </div>
+
+                <!-- Internal Feedback Card -->
+                <div class="p-6 md:p-8 space-y-6 bg-white">
+                    <div class="flex items-start space-x-4 border-b border-slate-100 pb-6">
+                        <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-800">類型概述與核心分析</h4>
+                            <p class="text-sm text-slate-600 mt-2 leading-relaxed" id="boundary-summary">
+                                類型分析加載中...
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Customized Suggestions Grid -->
+                    <div class="space-y-6">
+                        <h4 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="clipboard-list" class="text-indigo-600 w-5 h-5"></i>
+                            心理學深度建議與關係解方
+                        </h4>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <!-- Relationship Recommendation 1 (Family) -->
+                            <div class="p-5 bg-amber-50/50 rounded-xl border border-amber-100/50 space-y-3">
+                                <h5 class="font-bold text-slate-800 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                    家庭關係：面對父母的控制與窒息感
+                                </h5>
+                                <p class="text-sm text-slate-600 leading-relaxed" id="sugg-family">
+                                    載入中...
+                                </p>
+                            </div>
+
+                            <!-- Relationship Recommendation 2 (Romantic) -->
+                            <div class="p-5 bg-pink-50/50 rounded-xl border border-pink-100/50 space-y-3">
+                                <h5 class="font-bold text-slate-800 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+                                    兩性關係：打破付出失衡與情感失落
+                                </h5>
+                                <p class="text-sm text-slate-600 leading-relaxed" id="sugg-romantic">
+                                    載入中...
+                                </p>
+                            </div>
+
+                            <!-- Suggestion 3 (Work & Social) -->
+                            <div class="p-5 bg-emerald-50/50 rounded-xl border border-emerald-100/50 space-y-3">
+                                <h5 class="font-bold text-slate-800 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    社交與職場：關於「Yes」與「No」的抉擇
+                                </h5>
+                                <p class="text-sm text-slate-600 leading-relaxed" id="sugg-social">
+                                    載入中...
+                                </p>
+                            </div>
+
+                            <!-- Suggestion 4 (Mental Wellness & Practice) -->
+                            <div class="p-5 bg-indigo-50/50 rounded-xl border border-indigo-100/50 space-y-3">
+                                <h5 class="font-bold text-slate-800 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                                    內在調適：刻意練習與情緒關懷
+                                </h5>
+                                <p class="text-sm text-slate-600 leading-relaxed" id="sugg-wellness">
+                                    載入中...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Theory Reinforcement & Mental Health Message -->
+            <div class="glass-card p-6 md:p-8 rounded-2xl shadow-sm space-y-4 border border-indigo-50">
+                <h4 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="heart-pulse" class="text-red-500 w-5 h-5"></i>
+                    心理學家的「刻意練習」叮嚀
+                </h4>
+                <div class="text-sm text-slate-600 space-y-3 leading-relaxed">
+                    <p>
+                        自我邊界就像是你和外界之間一層看不見的隔膜。每個人都是獨立的生命個體，我們不需要對他人的情緒負百分之百的責任，也無法代替最親密的人（如父母、子女、伴侶）去實踐人生。多重外部因素（如環境、天性、意外）交織在一起決定了人生的走向，<strong>「把責任全攬在自己頭上，既不符合現實，也給自己和對方套上了沈重的枷鎖。」</strong>
+                    </p>
+                    <p>
+                        根據測試結果，你可以清晰地知道自己的邊界在哪個範疇，並進行有針對性的「刻意調整」。調整往往是痛苦且不合本能的，但嘗試後，你會發現關係的弦有了適當的鬆弛，不容易因為生活中的瑣事而繃斷。
+                    </p>
+                    <p class="text-indigo-600 font-semibold bg-indigo-50/60 p-3 rounded-lg">
+                        💡 給有憂鬱情緒或憂鬱症康復者的話：<br>
+                        重新審視並建立健康的人際關係與邊界感，是保護自身內在能量、避免情緒反覆與憂鬱復發的極其重要因素。請給自己足夠的時間與空間，慢慢練習。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4 pt-4">
+                <button id="btn-restart" class="w-full sm:w-auto px-6 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-full transition duration-200 flex items-center justify-center space-x-2">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>重新進行測試</span>
+                </button>
+                <button id="btn-download" class="w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-full transition duration-200 shadow-md flex items-center justify-center space-x-2">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>保存/下載測驗報告</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full py-6 bg-slate-900 text-slate-400 border-t border-slate-800 text-center text-xs">
+        <div class="max-w-6xl mx-auto px-4 space-y-2">
+            <p>© 2026 心理邊界探索室. 本量表基於厄尼斯特．哈特曼（Ernest Hartmann）邊界感研究設計。</p>
+            <p>本測驗僅供心理狀態自我評量與探索參考，不具備醫學與心理診斷之效力。若您需要，請尋求專業心理諮商師與醫療人員協助。</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- DATA SECTION: Quiz Questions ---
+        const questions = [
+            "1. 我容易被他人情緒所感染",
+            "2. 我現在想法依然與童年很像",
+            "3. 我覺得自己很容易為情所傷",
+            "4. 我經常不知不覺就恍神了，要麼幻想其他，要麼陷入沉思",
+            "5. 我不喜歡那些把故事的來龍去脈、開頭結尾說得清清楚楚的小說",
+            "6. 我不喜歡那種制度規範、等級分明、不讓自己發揮的機構",
+            "7. 我認為一個蘿蔔一個坑，是什麼樣的蘿蔔，就需要待在什麼樣的坑裡",
+            "8. 我認為一個人太投入、太依戀別人，在生活中是非常可怕的",
+            "9. 一個好家長在有些方面絕對也像孩子一樣",
+            "10. 對我來說，把自己想像成一種動物是很容易的事情",
+            "11. 每當獲悉某事發生在朋友或戀人身上，我就覺得這事像發生在自己身上一樣",
+            "12. 每當我需要完成某些任務時，我傾向於展開想像，不願被條條框框限制",
+            "13. 若不考慮現實，我希望人和人能深度交融，不分彼此",
+            "14. 我覺得自己被某種不為外人理解的神祕力量影響著",
+            "15. 正常人、有問題的人和精神病人之間，沒有明確的分界線",
+            "16. 我不是那種不苟言笑、老實不多話的人",
+            "17. 我覺得自己也許是有創造力的藝術家",
+            "18. 我曾覺得有人喊我名字，但我不確定這事是真的發生了，還是只是我的幻想"
+        ];
+
+        // --- APP STATE ---
+        let currentQuestionIndex = 0;
+        let scores = Array(questions.length).fill(null);
+
+        // --- AUDIO STATE & WEB AUDIO SYNTHESIZER ---
+        let isMusicPlaying = false;
+        let isMuted = false;
+        let currentVolume = 0.4; // 0.0 to 1.0
+        let audioContext = null;
+        let synthInterval = null;
+        let activeOscillators = [];
+        let masterGainNode = null;
+
+        const musicSelect = document.getElementById('music-select');
+        const volumeSlider = document.getElementById('volume-slider');
+        const btnPlayMusic = document.getElementById('btn-play-music');
+        const btnIntroPlay = document.getElementById('btn-intro-play');
+        const btnMute = document.getElementById('btn-mute');
+        const playIcon = document.getElementById('play-icon');
+        const musicVisualizer = document.getElementById('music-visualizer');
+
+        // Initialize Master Web Audio
+        function initSynth() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                masterGainNode = audioContext.createGain();
+                masterGainNode.gain.setValueAtTime(isMuted ? 0 : currentVolume * 0.18, audioContext.currentTime);
+                masterGainNode.connect(audioContext.destination);
+            }
+        }
+
+        // 1. ✨ 空靈仙境 (Ethereal Ambient Audio Synthesizer)
+        // Deep ambient breathing pads utilizing soft detuned sine oscillators with low filter ranges
+        function playEtherealPattern() {
+            if (!isMusicPlaying || musicSelect.value !== 'ethereal' || !audioContext) return;
+            
+            const now = audioContext.currentTime;
+            // Pentatonic scale focused on spacious open sound
+            const chords = [
+                [110.00, 164.81, 220.00, 261.63, 329.63, 392.00], // Am9 chord shape (A2, E3, A3, C4, E4, G4)
+                [116.54, 174.61, 233.08, 293.66, 349.23, 440.00], // Bb Maj9 over Bb2 (Bb2, F3, Bb3, D4, F4, A4)
+                [130.81, 196.00, 261.63, 329.63, 392.00, 493.88]  // C Maj9 chord shape (C3, G3, C4, E4, G4, B4)
+            ];
+            
+            const selectedChord = chords[Math.floor(Math.random() * chords.length)];
+            
+            selectedChord.forEach((freq, index) => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                const filter = audioContext.createBiquadFilter();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                // Detune nodes ever so slightly to generate a beautiful chorusing/shimmer ambient spread
+                osc.detune.setValueAtTime((Math.random() - 0.5) * 12, now);
+
+                // Add an LFO to modulate filter frequency, mimicking an airy wind breeze
+                const lfo = audioContext.createOscillator();
+                const lfoGain = audioContext.createGain();
+                lfo.frequency.setValueAtTime(0.2 + Math.random() * 0.2, now);
+                lfoGain.gain.setValueAtTime(80, now);
+                lfo.connect(lfoGain);
+                
+                // Set lowpass filter to shave off any harshness
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(320 + (Math.random() * 150), now);
+                filter.Q.setValueAtTime(1, now);
+                lfoGain.connect(filter.frequency);
+
+                // Extremely slow cinematic attack and long releases
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.06, now + 3.5 + Math.random() * 1.5); 
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 12 + Math.random() * 3);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(masterGainNode);
+
+                lfo.start(now);
+                osc.start(now);
+
+                const stopTime = now + 16;
+                osc.stop(stopTime);
+                lfo.stop(stopTime);
+
+                activeOscillators.push({ osc, lfo, gain });
+            });
+        }
+
+        // 2. 🔮 水晶靈妙 (Crystal Chimes / Music Box Synthesizer)
+        // Generates crystal clear bell tinkle sequences with high frequency overtones & rapid decays
+        function playCrystalChimesPattern() {
+            if (!isMusicPlaying || musicSelect.value !== 'crystal' || !audioContext) return;
+            
+            const now = audioContext.currentTime;
+            // High clear frequency spectrum (C5 to E6) simulating wind chimes
+            const crystalNotes = [523.25, 587.33, 659.25, 783.99, 880.00, 987.77, 1046.50, 1174.66, 1318.51];
+            
+            // Generate a random crystal arpeggio cascade of 3-5 drops
+            const chimeCount = 3 + Math.floor(Math.random() * 3);
+            let timeAccumulator = 0;
+
+            for (let i = 0; i < chimeCount; i++) {
+                const targetFreq = crystalNotes[Math.floor(Math.random() * crystalNotes.length)];
+                const triggerTime = now + timeAccumulator;
+
+                const mainOsc = audioContext.createOscillator();
+                const overtoneOsc = audioContext.createOscillator();
+                const filter = audioContext.createBiquadFilter();
+                const mainGainNode = audioContext.createGain();
+
+                // High glass chime harmonic structure (usually around 2.76x or 4.0x times fundamental base frequency)
+                mainOsc.type = 'sine';
+                mainOsc.frequency.setValueAtTime(targetFreq, triggerTime);
+
+                overtoneOsc.type = 'sine';
+                overtoneOsc.frequency.setValueAtTime(targetFreq * 2.76, triggerTime);
+
+                // Clean high-pass filter to block mud
+                filter.type = 'highpass';
+                filter.frequency.setValueAtTime(200, triggerTime);
+
+                // Attack-Decay bell dynamic envelope (Instant trigger, beautiful bell-ring decay)
+                mainGainNode.gain.setValueAtTime(0, triggerTime);
+                mainGainNode.gain.linearRampToValueAtTime(0.045, triggerTime + 0.008);
+                mainGainNode.gain.exponentialRampToValueAtTime(0.0001, triggerTime + 4 + Math.random() * 2);
+
+                mainOsc.connect(filter);
+                
+                // Add the crystal glass overtone into the mix slightly quieter
+                const overtoneVolume = audioContext.createGain();
+                overtoneVolume.gain.setValueAtTime(0.015, triggerTime);
+                overtoneOsc.connect(overtoneVolume);
+                overtoneVolume.connect(filter);
+
+                filter.connect(mainGainNode);
+                mainGainNode.connect(masterGainNode);
+
+                mainOsc.start(triggerTime);
+                overtoneOsc.start(triggerTime);
+
+                mainOsc.stop(triggerTime + 7);
+                overtoneOsc.stop(triggerTime + 7);
+
+                activeOscillators.push({ osc: mainOsc, gain: mainGainNode });
+                activeOscillators.push({ osc: overtoneOsc, gain: overtoneVolume });
+
+                timeAccumulator += 0.35 + Math.random() * 0.45; // stagger note delay
+            }
+        }
+
+        // Synthesizer scheduler loop
+        function startSynthLoop() {
+            initSynth();
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+
+            const mode = musicSelect.value;
+            if (mode === 'ethereal') {
+                playEtherealPattern();
+                synthInterval = setInterval(playEtherealPattern, 7500); // Overlay every 7.5s
+            } else if (mode === 'crystal') {
+                playCrystalChimesPattern();
+                synthInterval = setInterval(playCrystalChimesPattern, 5000); // Cascade every 5.0s
+            }
+        }
+
+        function stopSynthLoop() {
+            if (synthInterval) {
+                clearInterval(synthInterval);
+                synthInterval = null;
+            }
+            // Smoothly terminate all ongoing synthesized notes
+            if (audioContext) {
+                const now = audioContext.currentTime;
+                activeOscillators.forEach(item => {
+                    try {
+                        item.gain.gain.cancelScheduledValues(now);
+                        item.gain.gain.setValueAtTime(item.gain.gain.value, now);
+                        item.gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+                        setTimeout(() => {
+                            item.osc.stop();
+                            if (item.lfo) item.lfo.stop();
+                        }, 2000);
+                    } catch (e) {}
+                });
+                activeOscillators = [];
+            }
+        }
+
+        // Master Audio Controls
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                pauseMusic();
+            } else {
+                playMusic();
+            }
+        }
+
+        function playMusic() {
+            isMusicPlaying = true;
+            updateMusicUI();
+            startSynthLoop();
+        }
+
+        function pauseMusic() {
+            isMusicPlaying = false;
+            updateMusicUI();
+            stopSynthLoop();
+        }
+
+        function updateMusicUI() {
+            if (isMusicPlaying) {
+                playIcon.setAttribute('data-lucide', 'pause');
+                musicVisualizer.classList.remove('hidden');
+                btnIntroPlay.innerHTML = `<i data-lucide="volume-x" class="w-4 h-4"></i><span>暫停背景音樂</span>`;
+            } else {
+                playIcon.setAttribute('data-lucide', 'play');
+                musicVisualizer.classList.add('hidden');
+                btnIntroPlay.innerHTML = `<i data-lucide="headphones" class="w-4 h-4"></i><span>開啟療癒音樂</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        // Switch selection trigger
+        musicSelect.addEventListener('change', () => {
+            if (isMusicPlaying) {
+                pauseMusic();
+                setTimeout(playMusic, 100);
+            }
+        });
+
+        // Volume control slider input
+        volumeSlider.addEventListener('input', (e) => {
+            currentVolume = parseFloat(e.target.value) / 100;
+            if (currentVolume > 0 && isMuted) {
+                isMuted = false;
+                btnMute.setAttribute('data-lucide', 'volume-2');
+            }
+            applyVolume();
+        });
+
+        function applyVolume() {
+            if (masterGainNode && audioContext) {
+                masterGainNode.gain.setValueAtTime(isMuted ? 0 : currentVolume * 0.18, audioContext.currentTime);
+            }
+
+            // Render matching volume icon
+            if (isMuted || currentVolume === 0) {
+                btnMute.setAttribute('data-lucide', 'volume-x');
+            } else if (currentVolume < 0.4) {
+                btnMute.setAttribute('data-lucide', 'volume-1');
+            } else {
+                btnMute.setAttribute('data-lucide', 'volume-2');
+            }
+            lucide.createIcons();
+        }
+
+        btnMute.addEventListener('click', () => {
+            isMuted = !isMuted;
+            applyVolume();
+        });
+
+        // Register actions
+        btnPlayMusic.addEventListener('click', toggleMusic);
+        btnIntroPlay.addEventListener('click', toggleMusic);
+
+
+        // --- DOM ELEMENTS ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const btnStart = document.getElementById('btn-start');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnRestart = document.getElementById('btn-restart');
+        const btnDownload = document.getElementById('btn-download');
+
+        const currentQuestionNum = document.getElementById('current-question-num');
+        const progressPercent = document.getElementById('progress-percent');
+        const quizProgressBar = document.getElementById('quiz-progress-bar');
+        const questionText = document.getElementById('question-text');
+        
+        const optionBtns = document.querySelectorAll('.option-btn');
+        
+        // Result elements
+        const finalScoreEl = document.getElementById('final-score');
+        const boundaryTypeTag = document.getElementById('boundary-type-tag');
+        const boundarySummary = document.getElementById('boundary-summary');
+        const suggFamily = document.getElementById('sugg-family');
+        const suggRomantic = document.getElementById('sugg-romantic');
+        const suggSocial = document.getElementById('sugg-social');
+        const suggWellness = document.getElementById('sugg-wellness');
+
+        // --- APP INITIALIZATION ---
+        window.addEventListener('DOMContentLoaded', () => {
+            // Initialize lucide icons
+            lucide.createIcons();
+            
+            // Start quiz event
+            btnStart.addEventListener('click', startQuiz);
+            
+            // Question option events
+            optionBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const score = parseInt(btn.getAttribute('data-score'));
+                    selectOption(score);
+                });
+            });
+
+            // Prev button event
+            btnPrev.addEventListener('click', goToPreviousQuestion);
+            
+            // Restart event
+            btnRestart.addEventListener('click', restartQuiz);
+
+            // Download Report
+            btnDownload.addEventListener('click', downloadReport);
+        });
+
+        // --- CONTROLLER FUNCTIONS ---
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            scores.fill(null);
+            updateQuestion();
+            
+            // Auto-start ambient sound therapy to block external distractions
+            if (!isMusicPlaying) {
+                playMusic();
+            }
+        }
+
+        function restartQuiz() {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateQuestion() {
+            // Update UI elements
+            currentQuestionNum.textContent = currentQuestionIndex + 1;
+            const progress = Math.round((currentQuestionIndex / questions.length) * 100);
+            progressPercent.textContent = `${progress}%`;
+            quizProgressBar.style.width = `${progress}%`;
+            
+            questionText.textContent = questions[currentQuestionIndex];
+
+            // Enable/Disable Prev button
+            btnPrev.disabled = currentQuestionIndex === 0;
+
+            // Apply selected styling if already answered
+            const previousAnswer = scores[currentQuestionIndex];
+            optionBtns.forEach(btn => {
+                const score = parseInt(btn.getAttribute('data-score'));
+                if (previousAnswer === score) {
+                    btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+                    btn.classList.remove('border-slate-200', 'hover:border-indigo-300', 'hover:bg-indigo-50/50');
+                    // Adjust subtext color inside button
+                    btn.querySelector('span:first-child').classList.add('text-indigo-200');
+                    btn.querySelector('span:last-child').classList.add('text-white');
+                } else {
+                    btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+                    btn.classList.add('border-slate-200', 'hover:border-indigo-300', 'hover:bg-indigo-50/50');
+                    btn.querySelector('span:first-child').classList.remove('text-indigo-200');
+                    btn.querySelector('span:first-child').classList.add('text-slate-400');
+                    btn.querySelector('span:last-child').classList.remove('text-white');
+                    btn.querySelector('span:last-child').classList.add('text-slate-700');
+                }
+            });
+        }
+
+        function selectOption(score) {
+            scores[currentQuestionIndex] = score;
+            
+            // Quick feedback delay before going to next
+            setTimeout(() => {
+                if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    updateQuestion();
+                } else {
+                    showResults();
+                }
+            }, 150);
+        }
+
+        function goToPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                updateQuestion();
+            }
+        }
+
+        function calculateTotalScore() {
+            return scores.reduce((total, score) => total + (score || 0), 0);
+        }
+
+        // --- GENERATE RESULTS ---
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const totalScore = calculateTotalScore();
+            finalScoreEl.textContent = totalScore;
+
+            let typeTitle = "";
+            let summaryText = "";
+            let familySugg = "";
+            let romanticSugg = "";
+            let socialSugg = "";
+            let wellnessSugg = "";
+            let typeColorClass = "";
+
+            if (totalScore <= 29) {
+                // 0 ~ 29: 強自我邊界
+                typeTitle = "強自我邊界 (Strong Self Boundary)";
+                typeColorClass = "bg-indigo-100 text-indigo-800";
+                summaryText = "你擁有非常明確且堅硬的自我邊界。在生活中，你具有強烈的主見，處事獨立，邏輯與條理清晰。你很清楚自己與他人的界線，不會輕易受到他人情緒、環境或外界輿論的干擾。你懂得如何對不合理的要求說「No」，絕不允許自己被綁架。然而，邊界過於強烈也意味著你的心牆較厚，有時會顯得冷漠、缺乏同理心，或拒人於千里之外。你可能會難以進入深刻、親密、靈魂共鳴的關係，人際交往中也容易因為缺乏妥協而引發摩擦衝突。";
+                
+                familySugg = "父母可能常覺得你「很有主見但難以靠近」甚至有些叛逆。建議你：在維護自主權的同時，可以試著卸下一點防備，主動傾聽父母背後那份可能有些拙劣的「愛與牽掛」。理解他們的能力侷限，不要用冷冰冰的防禦去對抗，而是溫柔地重申：「我會為我的人生負責，但也謝謝你們的關心。」";
+                
+                romanticSugg = "在兩性關係中，你不容易受傷，但伴侶可能會覺得你「防備心重、過於理智、好像不夠愛對方」。建議你適度練習向伴侶顯露自己的脆弱，主動為對方製造一些情感交融、相互依戀的時刻。關係不是一場理性的權責劃分，偶爾的「需要與被需要」更能讓愛流動起來。";
+                
+                socialSugg = "在工作和社交中，你是非常有原則的人。但有時過於生硬的拒絕或絕對分明的職責邊界，容易讓人覺得你缺乏親和力。建議在表達「No」的時候，加入柔和的語氣和同理，並在行有餘力時主動釋出善意，這能幫你建立既有邊界又富有溫度的社會支持網絡。";
+                
+                wellnessSugg = "刻意練習「放鬆」和「連結」。你可以試著多接觸感性的事物，例如閱讀文學、欣賞抽象藝術或大自然，學著不帶批判、不求目的地去感受這個世界。這能讓你堅韌的邊界變得更有彈性，在自我防禦與開放交融之間找到美妙的平衡點。";
+
+            } else if (totalScore <= 42) {
+                // 30 ~ 42: 中度自我邊界
+                typeTitle = "中度自我邊界 (Moderate Self Boundary)";
+                typeColorClass = "bg-purple-100 text-purple-800";
+                summaryText = "你正處於最平衡、最健康的自我邊界狀態。你就像是一個攜帶了「可調節閥門」的個體，在強自我與弱自我之間靈活游走。你既能保有清晰的自我認同，懂得有條理、主動地打理生活與工作；同時，你又具備極佳的同理心、親和力與敏感度，能夠真誠地體察他人的感受。當需要保護自己的時候，你能夠堅定地亮出態度；而需要跟愛人或朋友深度連結、共享情感時，你也懂得敞開心扉、包容依賴。這是一種極具韌性的心理狀態。";
+                
+                familySugg = "你與父母的邊界基本穩定。你深知父母是獨立的生命個體，也清楚自己的主體性。當遇到父母意圖過度干涉的時刻，你可以發揮你優秀的溝通技巧，在維持邊界的同時，耐心地進行情感疏導，減少家庭爭吵中的「互相指責」與「影響力無限放大」，引導家庭關係走向健康。";
+                
+                romanticSugg = "你能在「愛自己」與「付出」之間取得不錯的平衡。但當疲憊或壓力大時，邊界仍可能出現微幅波動。建議在兩性關係中保持這種健康的「適度鬆弛感」，當為對方承擔某些事時，適度、坦誠地表達自己的需求，不讓委屈或失落感悄悄累積。";
+                
+                socialSugg = "你在職場和人際交往中，多數時候能清晰應對「Yes」或「No」的選擇題。請繼續信任你的直覺，當你感受到某個請求已開始讓你有些不適時，及時且體面地畫清界線，因為你的邊界就是保護彼此關係抗干擾能力的重要保障。";
+                
+                wellnessSugg = "繼續保持當下的平衡，並有意識地在不同情境下做「自我微調」。如果你發現自己在某個特定關係（例如面對某個特定上司或家庭成員）中邊界變得過於脆弱，可以刻意練習在那段關係中將邊界稍微收緊，守護好你的內在能量。";
+
+            } else {
+                // 43 ~ 72: 弱自我邊界
+                typeTitle = "弱自我邊界 (Thin/Weak Self Boundary)";
+                typeColorClass = "bg-pink-100 text-pink-800";
+                summaryText = "你擁有一層極其敏感、柔軟、且高度具滲透性的自我邊界。這使你天生具有非凡的創造力、豐富的想像力和極強的同理心。你非常容易與他人產生情感共振，甚至分不清「別人的痛苦」和「自己的痛苦」。然而，這種邊界的缺失，常常帶給你巨大的心理負擔。你很容易被他人的情緒干擾，遇到求助時難以說「No」，容易為情所傷。你經常在人際關係中承擔起不屬於你的責任、甚至是別人的情緒壓力和人生挫敗，導致你常常感到筋疲力盡、心力交瘁。";
+                
+                familySugg = "你極易受到家庭風暴的波及，常把父母的爭吵、失望或控制化為自己的內在折磨（如叛逆衝突或過度壓抑）。請在心中默念：「父母和我是獨立的個體，我無法也沒必要為他們的幸福或情緒負全責。孩子的問題是由多重未知和天性決定的，這絕不是我一個人的過錯。」主動拉開空間距離，建立健康的情感邊界。";
+                
+                romanticSugg = "在感情中，你常常像蠟燭一樣燃燒自己。你付出得比對方多，企圖替對方遮風避雨，卻常因對方沒有對等回應而感到無比失落和受傷。建議你：停止「拯救者」的心態。每個人都要為自己的生命負責，不屬於你的壓力不要硬攬。請多花心思在自己身上，當你學會對伴侶的責任邊界「放手」，雙方關係反而能重獲呼吸的空間。";
+                
+                socialSugg = "因為極度在乎他人感受與親和力，你時常無法開口拒絕。請開始刻意練習拒絕的技術。當他人提出要求時，不用立刻回答，試著說：「我需要看一下我的時間表，晚點回覆你。」給自己爭取喘息的時間，慢慢練習說「No」，這不僅是保護自己，也是在維持健康的交往模式。";
+                
+                wellnessSugg = "「刻意調整本能」對你而言非常重要。當你感到被外界情緒淹沒或恍神時，請嘗試「正念接地氣練習」——將注意力放回自己的身體（感受雙腳踩在地上，深呼吸）。如果你曾有過憂鬱、焦慮的傾向，請記住，建立強韌健康的自我邊界是防止情緒反覆、重建內在能量的關鍵保護傘。";
+            }
+
+            // Render result UI
+            boundaryTypeTag.textContent = typeTitle;
+            boundaryTypeTag.className = `inline-block font-bold px-6 py-2 rounded-full text-lg shadow-sm ${typeColorClass}`;
+            boundarySummary.textContent = summaryText;
+            suggFamily.textContent = familySugg;
+            suggRomantic.textContent = romanticSugg;
+            suggSocial.textContent = socialSugg;
+            suggWellness.textContent = wellnessSugg;
+        }
+
+        // --- DOWNLOAD/SAVE REPORT FUNCTION ---
+        function downloadReport() {
+            const totalScore = calculateTotalScore();
+            const type = boundaryTypeTag.textContent;
+            
+            const reportContent = `===================================================
+                  哈特曼自我邊界檢測報告
+===================================================
+檢測時間: ${new Date().toLocaleString()}
+測驗得分: ${totalScore} 分 (滿分 72 分)
+邊界類型: ${type}
+
+---------------------------------------------------
+【核心分析】
+${boundarySummary.textContent}
+
+---------------------------------------------------
+【關係解方與刻意調整建議】
+
+一、家庭關係：面對父母的控制與窒息感
+${suggFamily.textContent}
+
+二、兩性關係：打破付出失衡與情感失落
+${suggRomantic.textContent}
+
+三、社交與職場：關於「Yes」與「No」的抉擇
+${suggSocial.textContent}
+
+四、內在調適：刻意練習與情緒關懷
+${suggWellness.textContent}
+
+---------------------------------------------------
+【心理學家寄語】
+自我邊界是看不見的，卻真實存在。
+每個生命都是獨立的個體，都需要對自己的生命負責。
+學會適度畫清情感邊界，是讓親情、愛情、友情健康發展的良藥。
+些許的改變可以讓我們的人際關係更健康，重拾心靈的鬆弛感！
+===================================================`;
+
+            const blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `哈特曼自我邊界檢測報告_${totalScore}分.txt`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
